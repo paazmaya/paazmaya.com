@@ -4,8 +4,7 @@ jobs:
   build:
     docker:
       # https://circleci.com/developer/images/image/cimg/node
-      # TODO: Pin Docker image to immutable @sha256 digest
-      - image: cimg/node:24.12.0
+      - image: cimg/node:24.12.0@sha256:31d520e1abfc4e38d1508ab1199dc3e145b6a650fee6084310ae4a3f2a3007dd
 
     working_directory: ~/repo
 
@@ -14,13 +13,13 @@ jobs:
 
       - restore_cache:
           keys:
-            - v24-dependencies-{{ checksum "package-lock.json" }}
+            - v1-npm-downloads-{{ checksum "package-lock.json" }}
 
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --cache .npm-cache
 
       - save_cache:
           paths:
-            - node_modules
-          key: v24-dependencies-{{ checksum "package-lock.json" }}
+            - .npm-cache
+          key: v1-npm-downloads-{{ checksum "package-lock.json" }}
 
       - run: npm test
